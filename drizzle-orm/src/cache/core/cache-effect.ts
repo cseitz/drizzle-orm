@@ -1,6 +1,7 @@
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
 import * as Schema from 'effect/Schema';
+import * as ServiceMap from 'effect/ServiceMap';
 import { entityKind } from '~/entity.ts';
 import { type Cache as DrizzleCache, type MutationOption, NoopCache } from './cache.ts';
 
@@ -24,11 +25,32 @@ import { type Cache as DrizzleCache, type MutationOption, NoopCache } from './ca
  * );
  * ```
  */
-export class EffectCache extends Effect.Service<EffectCache>()('drizzle-orm/EffectCache', {
-	sync: () => make(new NoopCache()),
-	accessors: true,
+export class EffectCache extends ServiceMap.Service<EffectCache>()('drizzle-orm/EffectCache', {
+	make: Effect.fn('EffectCache.make')(function*() {
+		return make(new NoopCache());
+	}),
 }) {
-	static readonly [entityKind]: string = this.Service._tag;
+	static readonly [entityKind]: string = 'drizzle-orm/EffectCache';
+
+	static readonly strategy: EffectCache['Service']['strategy'] = (...args: any[]) => (
+		// @ts-expect-error
+		Effect.service(EffectCache).pipe(Effect.map(cache => cache.strategy(...args)))
+	) as any;
+
+	static readonly get: EffectCache['Service']['get'] = (...args: any[]) => (
+		// @ts-expect-error
+		Effect.service(EffectCache).pipe(Effect.map(cache => cache.get(...args)))
+	) as any;
+
+	static readonly put: EffectCache['Service']['put'] = (...args: any[]) => (
+		// @ts-expect-error
+		Effect.service(EffectCache).pipe(Effect.map(cache => cache.put(...args)))
+	) as any;
+
+	static readonly onMutate: EffectCache['Service']['onMutate'] = (...args: any[]) => (
+		// @ts-expect-error
+		Effect.service(EffectCache).pipe(Effect.map(cache => cache.onMutate(...args)))
+	) as any;
 
 	/**
 	 * Creates an EffectCache instance from a standard Drizzle cache.
@@ -102,7 +124,7 @@ function make(cache: DrizzleCache) {
  * This error is thrown when any cache operation (get, put, onMutate) fails.
  * The original error is available in the `cause` property.
  */
-export class EffectCacheError extends Schema.TaggedError<EffectCacheError>()('EffectCacheError', {
+export class EffectCacheError extends Schema.TaggedErrorClass<EffectCacheError>()('EffectCacheError', {
 	cause: Schema.Unknown,
 }) {
 	static readonly [entityKind]: string = 'EffectCacheError';

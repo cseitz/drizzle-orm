@@ -1,5 +1,5 @@
 import type { PgClient } from '@effect/sql-pg/PgClient';
-import type { SqlError } from '@effect/sql/SqlError';
+import type { SqlError } from 'effect/unstable/sql/SqlError';
 import type * as Effect from 'effect/Effect';
 import type { Equal } from 'type-tests/utils.ts';
 import { Expect } from 'type-tests/utils.ts';

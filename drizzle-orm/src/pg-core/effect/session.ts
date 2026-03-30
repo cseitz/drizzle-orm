@@ -1,4 +1,4 @@
-import type { SqlError } from '@effect/sql/SqlError';
+import type { SqlError } from 'effect/unstable/sql/SqlError';
 import * as Cause from 'effect/Cause';
 import * as Effect from 'effect/Effect';
 import type * as V1 from '~/_relations.ts';
@@ -56,7 +56,7 @@ export abstract class PgEffectPreparedQuery<
 		params: any[],
 		query: Effect.Effect<A, E, R>,
 	) {
-		return Effect.gen(this, function*() {
+		return Effect.gen({ self: this }, function*() {
 			const { cacheConfig, queryMetadata } = this;
 			const cache = yield* EffectCache;
 

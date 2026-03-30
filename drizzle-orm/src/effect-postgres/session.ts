@@ -1,5 +1,5 @@
 import type { PgClient } from '@effect/sql-pg/PgClient';
-import type { SqlError } from '@effect/sql/SqlError';
+import type { SqlError } from 'effect/unstable/sql/SqlError';
 import * as Effect from 'effect/Effect';
 import type * as V1 from '~/_relations.ts';
 import type { EffectCache } from '~/cache/core/cache-effect.ts';
@@ -53,7 +53,7 @@ export class EffectPgPreparedQuery<T extends PreparedQueryConfig, TIsRqbV2 exten
 	}
 
 	override execute(placeholderValues?: Record<string, unknown>) {
-		return Effect.gen(this, function*() {
+		return Effect.gen({ self: this }, function*() {
 			if (this.isRqbV2Query) return yield* this.executeRqbV2(placeholderValues);
 
 			const { query, customResultMapper, fields, joinsNotNullableMap, client } = this;
@@ -87,7 +87,7 @@ export class EffectPgPreparedQuery<T extends PreparedQueryConfig, TIsRqbV2 exten
 	private executeRqbV2(
 		placeholderValues?: Record<string, unknown>,
 	) {
-		return Effect.gen(this, function*() {
+		return Effect.gen({ self: this }, function*() {
 			const { query, customResultMapper, client } = this;
 			const params = fillPlaceholders(query.params, placeholderValues ?? {});
 
@@ -107,7 +107,7 @@ export class EffectPgPreparedQuery<T extends PreparedQueryConfig, TIsRqbV2 exten
 	}
 
 	override all(placeholderValues?: Record<string, unknown>) {
-		return Effect.gen(this, function*() {
+		return Effect.gen({ self: this }, function*() {
 			const { query, client } = this;
 			const params = fillPlaceholders(query.params, placeholderValues ?? {});
 
@@ -227,7 +227,7 @@ export class EffectPgSession<
 	): Effect.Effect<A, E | SqlError, R> {
 		const { dialect, relations, schema } = this;
 
-		return this.client.withTransaction(Effect.gen(this, function*() {
+		return this.client.withTransaction(Effect.gen({ self: this }, function*() {
 			const tx = new EffectPgTransaction<TQueryResult, TFullSchema, TRelations, TSchema>(
 				dialect,
 				this,

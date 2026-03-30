@@ -1,5 +1,6 @@
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
+import * as ServiceMap from 'effect/ServiceMap';
 import { entityKind } from '~/entity.ts';
 import type { Logger } from '~/logger.ts';
 
@@ -30,15 +31,19 @@ import type { Logger } from '~/logger.ts';
  * );
  * ```
  */
-export class EffectLogger extends Effect.Service<EffectLogger>()('drizzle-orm/EffectLogger', {
-	sync: () => {
+export class EffectLogger extends ServiceMap.Service<EffectLogger>()('drizzle-orm/EffectLogger', {
+	make: Effect.fn('EffectLogger.make')(function*() {
 		const logQuery = (_query: string, _params: unknown[]) => Effect.void;
 
 		return { logQuery };
-	},
-	accessors: true,
+	}),
 }) {
-	static readonly [entityKind]: string = this.Service._tag;
+	static readonly [entityKind]: string = 'drizzle-orm/EffectLogger';
+
+	static readonly logQuery: EffectLogger['Service']['logQuery'] = (...args: any[]) => (
+		// @ts-expect-error
+		Effect.service(EffectLogger).pipe(Effect.map(logger => logger.logQuery(...args)))
+	) as any;
 
 	/**
 	 * Creates an EffectLogger instance from a standard Drizzle logger.
